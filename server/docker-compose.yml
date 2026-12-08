@@ -1,0 +1,60 @@
+# docker-compose.yml: the Bao Fleet server
+#
+# Copyright (c) 2026 Armstrong Subero
+# SPDX-License-Identifier: Apache-2.0
+#
+# On your machine:   docker compose build
+#                    docker compose push
+# On the server:     docker compose pull
+#                    docker compose up -d
+#
+# The server folder holds this file, .env, the ca folder (from
+# tools/fleet_ca.py) and the certs folder (the admin's TLS certificate).
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    image: ${FLEET_IMAGE}:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      FLEET_CA_DIR: /fleet/ca
+      FLEET_MEDIA_DIR: /fleet/media
+      DJANGO_DEBUG: "0"
+    volumes:
+      - ./ca:/fleet/ca:ro
+      - media:/fleet/media
+    depends_on:
+      - db
+
+  proxy:
+    image: ${FLEET_IMAGE}-proxy:latest
+    build: deploy/proxy
+    restart: unless-stopped
+    environment:
+      FLEET_UPSTREAM: web:8000
+      FLEET_PROXY_SECRET: ${FLEET_PROXY_SECRET}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8443:8443"
+    volumes:
+      - ./ca:/etc/fleet/ca:ro
+      - ./certs:/etc/fleet/certs:ro
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  media:

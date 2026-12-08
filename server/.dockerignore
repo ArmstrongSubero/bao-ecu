@@ -1,0 +1,6 @@
+ca
+certs
+media
+db.sqlite3
+.env
+**/__pycache__

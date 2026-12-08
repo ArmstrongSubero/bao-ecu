@@ -1,0 +1,60 @@
+# docker-compose.local.yml: the Bao Fleet server on your own PC
+#
+# Copyright (c) 2026 Armstrong Subero
+# SPDX-License-Identifier: Apache-2.0
+#
+# The same three services as docker-compose.yml. Only the ports differ,
+# so it does not need ports 80 and 443 of the PC:
+#   admin    https://localhost:8444/admin/
+#   boards   localhost:8443
+#
+#   python setup_local.py
+#   docker compose -f docker-compose.local.yml up -d --build
+#   docker compose -f docker-compose.local.yml exec web python manage.py createsuperuser
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  web:
+    image: ${FLEET_IMAGE}:latest
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      FLEET_CA_DIR: /fleet/ca
+      FLEET_MEDIA_DIR: /fleet/media
+      DJANGO_DEBUG: "0"
+    volumes:
+      - ./ca:/fleet/ca:ro
+      - media:/fleet/media
+    depends_on:
+      - db
+
+  proxy:
+    image: ${FLEET_IMAGE}-proxy:latest
+    build: deploy/proxy
+    restart: unless-stopped
+    environment:
+      FLEET_UPSTREAM: web:8000
+      FLEET_PROXY_SECRET: ${FLEET_PROXY_SECRET}
+    ports:
+      - "8444:443"
+      - "8443:8443"
+    volumes:
+      - ./ca:/etc/fleet/ca:ro
+      - ./certs:/etc/fleet/certs:ro
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  media:
