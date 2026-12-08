@@ -26,6 +26,10 @@ The full write up with timing diagrams, waveforms and screenshots is in [docs/Ba
 
 Installing a staged release on the board is not written yet. This is a bench demonstrator and does not control an engine.
 
+[![Bao ECU demo video](https://img.youtube.com/vi/8prY95YsgJU/hqdefault.jpg)](https://www.youtube.com/watch?v=8prY95YsgJU)
+
+[Watch the demo: Bao ECU, Dabao Open Hardware Hackathon entry](https://www.youtube.com/watch?v=8prY95YsgJU)
+
 ## Parts that stand on their own
 
 | Part        | What it is                                                                               | Status                                                          |
