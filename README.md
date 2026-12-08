@@ -119,7 +119,7 @@ docker compose up -d --build
 docker compose exec web python manage.py createsuperuser
 ```
 
-[docs/REFERENCE.md](docs/REFERENCE.md) has every command, and [docs/Bao_Fleet_Usage_Guide.pdf](docs/Bao_Fleet_Usage_Guide.pdf) covers a server on the internet.
+[docs/REFERENCE.md](docs/REFERENCE.md) has every command.
 
 ## Evidence
 
